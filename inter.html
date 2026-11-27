@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI辅助云端服务档案交接表 - 志愿者工具包</title>
+    <!-- 引入免费开源字体以获得更好的中文阅读体验 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+            --highlight-bg: #fef08a;
+            --highlight-text: #854d0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 顶部导航 */
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+                gap: 1.5rem;
+            }
+            .nav-links a {
+                text-decoration: none;
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                font-weight: 500;
+                transition: color 0.2s;
+            }
+            .nav-links a:hover {
+                color: var(--primary);
+            }
+        }
+
+        /* 移动端导航滚动 */
+        .mobile-nav {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0.5rem 1.5rem;
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            gap: 1rem;
+            scrollbar-width: none;
+        }
+        .mobile-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .mobile-nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: var(--bg-color);
+        }
+        @media (min-width: 768px) {
+            .mobile-nav { display: none; }
+        }
+
+        /* 主体内容 */
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            scroll-margin-top: 80px;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.25rem; }
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 1.5rem 0 1rem;
+            color: var(--text-main);
+        }
+
+        h4 {
+            font-size: 1rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--text-main);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .text-sm { font-size: 0.9rem; }
+        .text-muted { color: var(--text-muted); }
+
+        /* 提示框 */
+        .alert {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1.5rem;
+            color: #1e3a8a;
+            font-size: 0.95rem;
+        }
+
+        /* 表格样式 */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+            font-size: 0.95rem;
+            background: var(--card-bg);
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .highlight {
+            background-color: var(--highlight-bg);
+            color: var(--highlight-text);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        /* 代码块样式 */
+        .code-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 检查清单样式 */
+        .checklist-group {
+            margin-bottom: 2rem;
+        }
+
+        .checklist-group h4 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .checklist-item:hover {
+            background: #f1f5f9;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-top: 0.35rem;
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .checklist-item span {
+            flex: 1;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .checklist-item input:checked + span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        /* 虚线占位符 */
+        .placeholder {
+            color: #94a3b8;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                云端服务档案
+            </a>
+            <nav class="nav-links">
+                <a href="#intro">使用说明</a>
+                <a href="#cover">档案封面</a>
+                <a href="#module1">服务记录</a>
+                <a href="#module2">交接摘要</a>
+                <a href="#module3">离线维系</a>
+                <a href="#appendix">附录工具</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 移动端导航 -->
+    <nav class="mobile-nav">
+        <a href="#intro">使用说明</a>
+        <a href="#cover">档案封面</a>
+        <a href="#module1">模块一</a>
+        <a href="#module2">模块二</a>
+        <a href="#module3">模块三</a>
+        <a href="#appendix1">提示词</a>
+        <a href="#appendix2">检查清单</a>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <h1>AI辅助云端服务档案交接表</h1>
+            <p>专为大学生志愿者打造的标准化、结构化、重隐私的交接工具包。让每一次“候鸟式”服务都能无缝衔接。</p>
+            <div class="tags">
+                <span class="tag">大学生志愿者</span>
+                <span class="tag">云端档案</span>
+                <span class="tag">AI辅助</span>
+                <span class="tag">未成年人保护</span>
+            </div>
+        </section>
+
+        <!-- 使用说明 -->
+        <section id="intro" class="card">
+            <h2>使用说明</h2>
+            <div class="alert">
+                本档案含未成年人敏感个人信息，仅限服务承接方、在地联络员与镇（县）团委查阅；不得转发至微信群、朋友圈、公开网盘；不得作为宣传素材；档案链接不设“任何人可编辑”。志愿者调离、毕业或不再参与服务时，须将档案完整移交联络员，本人不留存副本。违反上述要求造成信息泄露的，按学校与属地相关规定处理。
+            </div>
+
+            <h3>1. 三个模块，五个动作</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>模块</th>
+                            <th>谁写</th>
+                            <th>什么时候写</th>
+                            <th>写到什么程度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>一、服务记录</strong></td>
+                            <td>志愿者本人</td>
+                            <td>每次服务结束 24 小时内</td>
+                            <td>一次一条，只写事实和原话，不写评价。3-5分钟能填完。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>二、交接摘要</strong></td>
+                            <td>AI起草，志愿者核对</td>
+                            <td>服务结束前 3 天</td>
+                            <td>一页纸，五段固定结构，300字以内。必须经志愿者逐条核对，并且要有联络员签收才算交接完成。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>三、离线维系</strong></td>
+                            <td>志愿者本人</td>
+                            <td>离乡后每月 1 次</td>
+                            <td>内容 AI 生成、本人确认后发送；不群发、不代答、不承诺。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>2. 三条硬规则</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>规则</th>
+                            <th>具体做法</th>
+                            <th>为什么</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>脱敏写入</strong></td>
+                            <td>只写化名+编号(C-018-01)、村组、年龄段；不写全名、学校全称、门牌号、身份证号、诊断结论、家庭收入明细。手机号只登记在联络员处，档案里只写“已登记”。</td>
+                            <td>档案要流转给陌生人看，一旦泄露无法收回。未成年人信息属敏感个人信息。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI不编造</strong></td>
+                            <td>AI只做“把已有记录整理成结构”的活。凡是原文没有的信息，一律标<span class="highlight">【待核实】</span>，不得推测补全。</td>
+                            <td>交接摘要会被下一批人当成事实依据，编造一条就可能误导一次家访。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>不承诺、不越界</strong></td>
+                            <td>不写“我会一直资助你”“下次一定来”；不给现金；不单独与未成年人闭门相处；不在社交平台发布可识别正脸的照片。</td>
+                            <td>“候鸟式”服务最大的伤害来自不确定的承诺——这恰好是儿童卷里48.31%“很舍不得”背后的成因。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 档案封面 -->
+        <section id="cover" class="card">
+            <h2>档案封面页 <span class="text-sm text-muted" style="font-weight: normal;">（入场3天内建立）</span></h2>
+            <p class="text-sm">一张表说清“谁的档案、谁在服务、谁接手”。编号规则：省简称-市-年份-假期-序号，例 HB-LF-2026-SJ-018（河北·廊坊·2026·暑假·第 18 号）。同一编号贯穿三个模块，也是云端文件夹名。</p>
+            
+            <div class="table-responsive">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>档案编号</th>
+                            <td><strong>HB-LF-2026-SJ-018</strong></td>
+                            <th>建档日期</th>
+                            <td>2026-07-14</td>
+                        </tr>
+                        <tr>
+                            <th>服务地</th>
+                            <td>河北省廊坊市<span class="placeholder">××</span>县<span class="placeholder">××</span>镇<span class="placeholder">××</span>村（村组：三组）</td>
+                            <th>服务形式</th>
+                            <td>入户为主+村级活动室集中辅导</td>
+                        </tr>
+                        <tr>
+                            <th>志愿者</th>
+                            <td>V-018 岳<span class="placeholder">××</span>（女，20岁，大二）</td>
+                            <th>所在院校</th>
+                            <td>廊坊师范学院 理学类（专业从略）</td>
+                        </tr>
+                        <tr>
+                            <th>服务周期</th>
+                            <td>2026-07-12 至 2026-08-08，共 28 天</td>
+                            <th>累计时长</th>
+                            <td>46 小时/14 次（其中入户 9 次）</td>
+                        </tr>
+                        <tr>
+                            <th>服务对象</th>
+                            <td>3 人：C-018-01 小宇（12岁）/C-018-02 小宇奶奶（68岁）/C-018-03 小杰（10岁）</td>
+                            <th>建档依据</th>
+                            <td>村儿童主任提供名单+监护人书面同意</td>
+                        </tr>
+                        <tr>
+                            <th>在地联络员</th>
+                            <td>王<span class="placeholder">××</span> <span class="placeholder">××</span>村儿童主任（联系方式登记在册）</td>
+                            <th>承接方</th>
+                            <td><span class="placeholder">××</span>镇团委；下一批志愿者预计 2027-01 入场</td>
+                        </tr>
+                        <tr>
+                            <th>档案状态</th>
+                            <td>□进行中 <strong>已交接</strong>（2026-08-06） □已归档</td>
+                            <th>留存期限</th>
+                            <td>服务结束后 2 年，到期由镇团委统一销毁</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 模块一 -->
+        <section id="module1" class="card">
+            <h2>模块一：服务记录卡</h2>
+            <div class="alert">
+                填写节奏：每次服务结束当晚填，手机备忘录先记三句话也行，第二天再整理。一次服务一条，宁短勿空——空白的记录等于没有记录。
+            </div>
+
+            <h3>1. 字段模板</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>字段</th>
+                            <th>写什么</th>
+                            <th>示例 (照这个颗粒度写)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>日期/时段/时长</strong></td>
+                            <td>起止时间、实际时长</td>
+                            <td>7-13 09:00—11:30 2.5小时</td>
+                        </tr>
+                        <tr>
+                            <td><strong>形式</strong></td>
+                            <td>入户/集中辅导/活动/线上</td>
+                            <td>入户</td>
+                        </tr>
+                        <tr>
+                            <td><strong>本次做了什么</strong></td>
+                            <td>动词开头的具体动作，可核对</td>
+                            <td>陪做暑假作业数学口算30分钟；共读《夏洛的网》第1—2章</td>
+                        </tr>
+                        <tr>
+                            <td><strong>对象状态与变化</strong></td>
+                            <td>看得见的行为+原话，不写形容词</td>
+                            <td>前10分钟不说话、只点头；第10分钟后主动去拿书。原话：“我妈暑假不回来，我爸晚上才到家。”</td>
+                        </tr>
+                        <tr>
+                            <td><strong>待跟进</strong></td>
+                            <td>谁、做什么、什么时候</td>
+                            <td>下次带拼音版《夏洛的网》；向奶奶确认 16:00—19:00 是否无人看护</td>
+                        </tr>
+                        <tr>
+                            <td><strong>风险信号</strong></td>
+                            <td>有无异常：伤情、情绪、缺课、家中无成人等；无则写“无”</td>
+                            <td>无</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 模块二 -->
+        <section id="module2" class="card">
+            <h2>模块二：交接摘要 <span class="text-sm text-muted" style="font-weight: normal;">（一页纸）</span></h2>
+            <p>这是整套档案的核心，也是唯一会被下一批志愿者真正读完的部分。固定五段，300字以内，由AI依据模块一的记录起草，志愿者逐条改。判断标准很简单：<strong>一个从没见过这个孩子的志愿者，读完这一页能不能明天就直接入户。</strong></p>
+
+            <h3>1. 五段结构</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>段落</th>
+                            <th>必须回答的问题</th>
+                            <th>字数</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>①对象画像</strong></td>
+                            <td>他是谁、跟谁住、什么性格、喜欢什么、哪方面最弱</td>
+                            <td>60字内</td>
+                        </tr>
+                        <tr>
+                            <td><strong>②有效的方法</strong></td>
+                            <td>哪些做法管用、哪些不管用（这一栏最值钱，别人试错成本最高）</td>
+                            <td>70字内</td>
+                        </tr>
+                        <tr>
+                            <td><strong>③已完成</strong></td>
+                            <td>已经做完、不用重复做的事</td>
+                            <td>50字内</td>
+                        </tr>
+                        <tr>
+                            <td><strong>④待跟进</strong></td>
+                            <td>3条以内，每条必须有责任人+时间点</td>
+                            <td>80字内</td>
+                        </tr>
+                        <tr>
+                            <td><strong>⑤风险与禁忌</strong></td>
+                            <td>不能做什么、说什么；家中无成人时段；健康与安全注意事项</td>
+                            <td>60字内</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>2. 已填样例 (C-018-01 小宇)</h3>
+            <div class="table-responsive">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>对象</th>
+                            <td>C-018-01 小宇，男，12岁，五年级升六年级</td>
+                            <th>生成/核对</th>
+                            <td>2026-08-05 生成，08-06 核对定稿</td>
+                        </tr>
+                        <tr>
+                            <th style="width: 120px;">①画像</th>
+                            <td colspan="3">跟奶奶住，父母在天津务工，暑假不回来，父亲晚间到家。性格慢热、不爱说家里事，问多了会沉默。喜欢恐龙和篮球，数学口算弱，语文造句畏难。开学可能住校，具体学校未定。</td>
+                        </tr>
+                        <tr>
+                            <th>②有效的方法</th>
+                            <td colspan="3">先玩10分钟(篮球)再写作业，进入状态明显快；“恐龙体重”类比讲单位换算有效；造句改成“先说后写”，先说三句再落笔。无效并已停用：直接问父母什么时候回来、用“你要好好学习才对得起爸妈”这类话。</td>
+                        </tr>
+                        <tr>
+                            <th>③已完成</th>
+                            <td colspan="3">暑假作业数学全部完成并核对；语文12页已检查；共读《夏洛的网》1-5章；带去过镇图书馆1次(奶奶同意、儿童主任知情)，自选恐龙书2本。</td>
+                        </tr>
+                        <tr>
+                            <th>④待跟进</th>
+                            <td colspan="3">
+                                1) 9月开学前确认住校政策与学校——儿童主任王<span class="placeholder">××</span>，8月底前；<br>
+                                2) 从第6章继续共读，用拼音版——下一批志愿者，2027-01入场首周；<br>
+                                3) 7-28记录的奶奶断药问题，需回访确认是否已复诊取药——镇团委，9月中旬。
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>⑤风险与禁忌</th>
+                            <td colspan="3">对“离开”敏感，告别时不要说“我还会来的”“下次一定来”这类不确定承诺，统一答“会有哥哥姐姐接着来，具体是谁我不知道”。16:00—19:00家中通常无成人，入户须两人同行。不给现金、不承诺资助、不发布含正脸照片。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>3. 多对象速览（同一档案下的其他对象）</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>对象</th>
+                            <th>一句话画像</th>
+                            <th>核心待跟进（责任人/时间）</th>
+                            <th>禁忌</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>C-018-02 奶奶，68岁</strong></td>
+                            <td>高血压，听力下降，只信“穿红马甲的”；不识字，看药盒靠颜色记。</td>
+                            <td>复诊取药并确认服药 (村医/9月)；血压记录表交接 (下一批)</td>
+                            <td>不要替她保管钱和药；不要用“您得去医院”这类命令句。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>C-018-03 小杰，10岁</strong></td>
+                            <td>三年级，父母离异随外公生活，坐不住、注意力短，喜欢拼装类玩具。</td>
+                            <td>开学后是否转学 (外公/9月)；拼装模型继续搭建 (下一批)</td>
+                            <td>不要在外公面前提“你妈妈”；单次辅导控制在25分钟内。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>4. 签收</h3>
+            <div class="table-responsive">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>起草</th>
+                            <td>志愿者 V-018 (AI 辅助生成)</td>
+                            <th>核对</th>
+                            <td>志愿者 V-018 2026-08-06</td>
+                        </tr>
+                        <tr>
+                            <th>签收</th>
+                            <td>村儿童主任 王<span class="placeholder">××</span> 2026-08-06</td>
+                            <th>抄送</th>
+                            <td><span class="placeholder">××</span>镇团委 (云端档案库同步)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 模块三 -->
+        <section id="module3" class="card">
+            <h2>模块三：离线维系记录</h2>
+            <p>离乡之后只做三件事：节日问候、学习提醒、资料寄送。每月最多1次，内容由 AI 起草、本人确认后以本人名义发送，<strong>不群发、不代答问题、不追问家庭情况。</strong></p>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>月份</th>
+                            <th>触发事项</th>
+                            <th>内容要点</th>
+                            <th>渠道</th>
+                            <th>本人确认</th>
+                            <th>对方回应</th>
+                            <th>下一步</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2026-09</td>
+                            <td>开学</td>
+                            <td>问一句新学校适不适应，提一句图书馆借的恐龙书可以继续看。不评成绩。</td>
+                            <td>奶奶手机短信 (经奶奶转达)</td>
+                            <td>■已确认 09-03</td>
+                            <td>奶奶回“他住校了，周末回来”</td>
+                            <td>记入住校已确认，转告儿童主任</td>
+                        </tr>
+                        <tr>
+                            <td>2026-10</td>
+                            <td>寒露转凉</td>
+                            <td>提醒加衣，附一张恐龙小知识图 (无正脸、无定位)。</td>
+                            <td>同上</td>
+                            <td>■已确认 10-11</td>
+                            <td>无回复</td>
+                            <td>不追问，下月正常一次</td>
+                        </tr>
+                        <tr>
+                            <td>2026-12</td>
+                            <td>期末临近</td>
+                            <td>发一份打印好的口算练习 (拍照版)，说“做不完也没关系”。</td>
+                            <td>由儿童主任转交纸质件</td>
+                            <td>■已确认 12-06</td>
+                            <td>儿童主任转达“做了半页”</td>
+                            <td>2027-01 交接时写入摘要</td>
+                        </tr>
+                        <tr>
+                            <td>2027-01</td>
+                            <td>下一批入场</td>
+                            <td>本人不再直接联系，改为向新志愿者口头交接 10 分钟。</td>
+                            <td>线上会议</td>
+                            <td>■已确认 01-08</td>
+                            <td>新志愿者已接手</td>
+                            <td>本档案转“已归档”</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 附一 -->
+        <section id="appendix" class="card">
+            <h2>附一：AI 提示词模板</h2>
+            <p>下面三段提示词决定档案质量。共同的三条约束必须每次都带上：<strong>只使用我给的材料、不推测补全、不确定的写【待核实】。</strong></p>
+
+            <h3>P1 把服务记录整理成结构化卡片</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>### 角色
+你是乡村志愿服务档案整理员。我把今天的服务口述/备忘发给你，你整理成一条服务记录。
+
+### 输出格式
+严格按六个字段输出，每字段一行，不加解释：日期与时长 | 本次做了什么 | 对象状态与变化 | 待跟进 | 风险信号 | 原话摘录。
+
+### 规则
+1. 只写材料里出现的事实，不补充、不推测、不美化形容词；
+2. “对象状态与变化”优先保留具体行为和我记下的原话，原文照录；
+3. 材料没有提到的字段写“未记录”，不要用“良好”“正常”填充；
+4. 涉及姓名、学校、门牌、电话，一律替换为编号。</code></pre>
+            </div>
+
+            <h3>P2 生成一页式交接摘要</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>### 输入
+同一编号下的全部服务记录（本次14条）+对象基本信息。
+
+### 任务
+写一份不超过300字的交接摘要，固定五段：①对象画像 ②有效的方法（含无效并已停用的做法） ③已完成 ④待跟进 ⑤风险与禁忌。
+
+### 硬性要求
+1. 待跟进最多3条，每条必须是“做什么+谁负责+什么时间”，责任人不明确时写【待指定】；
+2. 风险与禁忌必须包含“不要说的话”和“不要做的事”；
+3. 不得出现评价性语句（如“该生进步明显”“志愿者工作认真”）；
+4. 不得编造记录中没有的信息，缺项标【待核实】；
+5. 读者是从未见过该对象的下一批志愿者，写完请他判断“明天能否直接入户”。</code></pre>
+            </div>
+
+            <h3>P3 起草月度维系内容</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>### 任务
+写一条80字以内的问候，发给一个12岁男孩（跟奶奶住，父母在外务工，喜欢恐龙和篮球）。
+
+### 规则
+1. 语气平实，像哥哥姐姐说话，不煽情、不用“宝贝”“亲爱的”；
+2. 不提成绩、不问父母、不问家里情况；
+3. 不做任何承诺（不说“我来看你”“我给你寄礼物”）；
+4. 结尾给一个不需要回复的小事（如“看到好玩的恐龙图我发你”）；
+5. 输出两版供我选，每版附一句“这句话可能的误解”。</code></pre>
+            </div>
+        </section>
+
+        <!-- 附二 -->
+        <section id="appendix2" class="card">
+            <h2>附二：落地检查清单 <span class="text-sm text-muted" style="font-weight: normal;">（可点击勾选）</span></h2>
+
+            <div class="checklist-group">
+                <h4>入场前（3天内）</h4>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>已取得监护人书面同意，未成年人本人知情</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>档案编号已生成，云端文件夹已建（按编号命名）</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>已与村儿童主任/联络员当面见过，确认其为本档案承接人</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>已了解服务对象健康与安全注意事项（用药、过敏、接送人）</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>已确认入户安全规则（两人同行、避开无成人时段）</span>
+                </label>
+            </div>
+
+            <div class="checklist-group">
+                <h4>服务期间（每次）</h4>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>服务记录 24 小时内已补记，无空白字段</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>风险信号已口头报联络员（如有）</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>未作出超出能力范围的承诺</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>未拍摄/发布可识别正脸的照片</span>
+                </label>
+            </div>
+
+            <div class="checklist-group">
+                <h4>撤离前（结束前3天）</h4>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>交接摘要已生成，五段齐全，300字以内</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>待跟进事项均有责任人与时间点，且已与责任人当面确认</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>“风险与禁忌”已写明不要说的话、不要做的事</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>摘要已由联络员签收，云端档案状态改为“已交接”</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>已向服务对象说明“会有哥哥姐姐接着来”，未作个人承诺</span>
+                </label>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 AI辅助云端服务档案交接系统 | 大学生志愿服务工具包</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">请严格遵守未成年人信息保护规定，妥善保管档案。</p>
+    </footer>
+
+    <script>
+        // 平滑滚动逻辑（考虑吸顶导航的高度）
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    const headerHeight = document.querySelector('header').offsetHeight;
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerHeight - 20;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 一键复制功能
+        function copyCode(btn) {
+            const codeBlock = btn.nextElementSibling.querySelector('code');
+            const textToCopy = codeBlock.innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = '已复制!';
+                btn.style.background = '#10b981'; // 成功提示绿
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                btn.innerText = '复制失败';
+            });
+        }
+    </script>
+</body>
+</html>
