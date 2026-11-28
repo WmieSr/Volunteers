@@ -60,7 +60,8 @@ if 'logs' in st.session_state and st.session_state.logs:
                 st.error(f"网络出错：{e}")
 
     if 'ai_summary' in st.session_state:
-      st.success("✅ 总结已同步至最新状态！")
-st.info("👇 请点击下方代码框右上角的图标一键复制")
-st.code(st.session_state.ai_summary, language="markdown")
+        st.success("✅ 总结已同步至最新状态！")
+        st.info("👇 请点击下方代码框右上角的图标一键复制")
+        st.code(st.session_state.ai_summary, language="markdown")
+else:
     st.info("等待第一条日志生成...")
