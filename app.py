@@ -56,19 +56,24 @@ if role == "我是志愿者":
     vol_name = st.text_input("👤 请输入您的化名", placeholder="例如：岳同学")
     
     with st.form("log_form", clear_on_submit=True):
-        st.subheader("📝 填写今日日志")
+        st.subheader("📝 填写服务日志")
         
         col1, col2 = st.columns(2)
         with col1:
             date = st.date_input("日志时间")
-            target = st.text_input("服务对象（编号+化名）", placeholder="如：C-001小刘")
+            location = st.text_input("服务地点", placeholder="如：XX村/XX社区")
         with col2:
             service_type = st.selectbox("服务类型", ["支教", "助老", "文化服务", "基层治理"])
             duration = st.number_input("服务时长（小时）", min_value=0.5, step=0.5, value=1.0)
             
-        action = st.text_area("当日工作内容 / 本次做了什么", placeholder="简述具体的行动...")
-        follow = st.text_area("待跟进事项", placeholder="下一步需要谁做什么...")
+        target = st.text_input("服务对象（编号+化名）及人数", placeholder="如：C-001小刘，共3人")
+        
+        action = st.text_area("当日工作内容", placeholder="简述具体的行动...")
         observation = st.text_area("活动观察记录", placeholder="看到了什么具体的表现或现象...")
+        reflection = st.text_area("活动总结反思", placeholder="今天有什么收获或需要改进的地方...")
+        photos_note = st.text_input("当日精彩活动剪影（存放位置）", placeholder="如：已上传至群相册 / 见微信群")
+        
+        follow = st.text_area("待跟进事项", placeholder="下一步需要谁做什么...")
         
         st.write("⚠️ 风险检查")
         has_risk = st.checkbox("存在风险（如受伤、缺课、无成人看护等）")
@@ -77,21 +82,24 @@ if role == "我是志愿者":
         submit = st.form_submit_button("✅ 提交日志", use_container_width=True)
         
         if submit:
-            if not (vol_name and target and action):
-                st.error("请填写必填信息（化名、对象、内容）")
+            if not (vol_name and target and action and location):
+                st.error("请填写必填信息（化名、地点、对象、内容）")
             elif not re.search(r'[A-Za-z]+\d+', target):
                 st.error("❌ 格式错误：【服务对象】必须使用【编号+化名】格式（如：C-001小刘），不能直接填写类别。")
             else:
                 current_data, sha = get_data()
                 new_log = {
                     "date": str(date),
+                    "location": location,
                     "vol_name": vol_name,
                     "service_type": service_type,
                     "duration": duration,
                     "target": target,
                     "action": action,
-                    "follow": follow,
                     "observation": observation,
+                    "reflection": reflection,
+                    "photos_note": photos_note,
+                    "follow": follow,
                     "risk": risk_detail if has_risk else "无",
                     "is_risk": has_risk,
                     "submit_time": time.strftime("%Y-%m-%d %H:%M")
@@ -104,7 +112,7 @@ if role == "我是志愿者":
                     st.error("🚨 **风险闭环提醒**：检测到风险信号，系统已将该记录标红并推送给联络员处理。")
                 
                 with st.spinner("AI 正在为您生成本次总结..."):
-                    prompt = f"你是档案员。请根据以下单次服务记录，生成100字以内的个人小结。对象:{target}, 行动:{action}, 观察:{observation}, 风险:{risk_detail}"
+                    prompt = f"你是档案员。请根据以下单次服务记录，生成100字以内的个人小结。对象:{target}, 工作内容:{action}, 观察:{observation}, 反思:{reflection}, 风险:{risk_detail}"
                     headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
                     res_data = {"model": "deepseek-chat", "messages": [{"role": "user", "content": prompt}]}
                     try:
@@ -126,7 +134,7 @@ if role == "我是志愿者":
                 text_color = "#cc0000" if log.get('is_risk') else "#333333"
                 st.markdown(
                     f"""<div style='background-color:{color}; padding:15px; border-radius:8px; margin-bottom:10px; color:{text_color};'>
-                    <div style='font-size:0.8rem; color:#666;'>{log.get('date', '')} | {log.get('service_type', '')} | {log.get('duration', '')}小时</div>
+                    <div style='font-size:0.8rem; color:#666;'>{log.get('date', '')} | {log.get('location', '')} | {log.get('service_type', '')} | {log.get('duration', '')}小时</div>
                     <b>对象：</b>{log['target']}<br>
                     <b>内容：</b>{log['action']}<br>
                     <b>风险：</b>{log['risk']}
@@ -161,10 +169,12 @@ elif role == "我是联络员":
             
             st.markdown(
                 f"""<div style='background-color:{color}; border:1px solid {border_color}; padding:12px; border-radius:8px; margin-bottom:8px; color:{text_color};'>
-                <div style='font-size:0.85rem; color:#666;'>{log.get('date', '')} | <b>{log['vol_name']}</b> | {log.get('service_type', '')}</div>
+                <div style='font-size:0.85rem; color:#666;'>{log.get('date', '')} | {log.get('location', '')} | <b>{log['vol_name']}</b> | {log.get('service_type', '')}</div>
                 <b>对象：</b>{log['target']} | <b>时长：</b>{log.get('duration', '')}h<br>
                 <b>内容：</b>{log['action']}<br>
                 <b>观察：</b>{log.get('observation', '无')}<br>
+                <b>反思：</b>{log.get('reflection', '无')}<br>
+                <b>剪影：</b>{log.get('photos_note', '无')}<br>
                 <b>风险：</b>{log['risk']}
                 </div>""",
                 unsafe_allow_html=True
@@ -172,20 +182,34 @@ elif role == "我是联络员":
             
         st.divider()
         
-        st.subheader("📥 数据导出")
+        st.subheader("📥 按模板导出数据")
         risk_logs = [log for log in all_logs if log.get('is_risk') == True]
         safe_logs = [log for log in all_logs if log.get('is_risk') == False]
         
+        # 🌟 完美契合你提供的 Word 模板表头
         rename_dict = {
-            "date": "服务地点及日期", "vol_name": "志愿者", "service_type": "服务类型", 
-            "duration": "服务时长(小时)", "target": "服务对象(编号+化名)", "action": "当日工作内容", 
-            "observation": "活动观察记录", "follow": "待跟进事项", "risk": "风险提示"
+            "location": "服务地点", 
+            "date": "日志时间", 
+            "action": "当日工作内容", 
+            "target": "当日服务人数/对象", 
+            "observation": "活动观察记录", 
+            "reflection": "活动总结反思", 
+            "photos_note": "当日精彩活动剪影",
+            "follow": "待跟进事项",
+            "risk": "风险提示",
+            "vol_name": "志愿者化名",
+            "service_type": "服务类型",
+            "duration": "服务时长(小时)"
         }
         
         col1, col2 = st.columns(2)
         with col1:
             if risk_logs:
                 df_risk = pd.DataFrame(risk_logs).rename(columns=rename_dict)
+                # 根据模板顺序重新排列列
+                cols_order = ["服务地点", "日志时间", "当日工作内容", "当日服务人数/对象", "活动观察记录", "活动总结反思", "当日精彩活动剪影", "待跟进事项", "风险提示", "志愿者化名", "服务类型", "服务时长(小时)"]
+                df_risk = df_risk[[c for c in cols_order if c in df_risk.columns]]
+                
                 csv_risk = df_risk.to_csv(index=False).encode('utf-8-sig')
                 st.download_button(
                     label=f"🚨 下载风险记录 ({len(risk_logs)}条)",
@@ -198,6 +222,9 @@ elif role == "我是联络员":
         with col2:
             if safe_logs:
                 df_safe = pd.DataFrame(safe_logs).rename(columns=rename_dict)
+                cols_order = ["服务地点", "日志时间", "当日工作内容", "当日服务人数/对象", "活动观察记录", "活动总结反思", "当日精彩活动剪影", "待跟进事项", "风险提示", "志愿者化名", "服务类型", "服务时长(小时)"]
+                df_safe = df_safe[[c for c in cols_order if c in df_safe.columns]]
+                
                 csv_safe = df_safe.to_csv(index=False).encode('utf-8-sig')
                 st.download_button(
                     label=f"🟢 下载常规记录 ({len(safe_logs)}条)",
@@ -209,61 +236,65 @@ elif role == "我是联络员":
                 
         st.divider()
         
-        # 🤖 单页交接摘要生成（分离版）
+        # 🤖 单页交接摘要生成（按人选，分开生成）
         st.subheader("🤖 单页交接摘要生成")
-        if st.button("🔮 自动生成交接报告", type="primary", use_container_width=True):
-            with st.spinner("AI 正在为您汇总生成单页交接报告..."):
-                data_text = "\n".join([f"[{l.get('service_type','')}] 志愿者:{l['vol_name']} 对象:{l['target']} 行动:{l['action']} 观察:{l.get('observation','')} 跟进:{l['follow']} 风险:{l['risk']}" for l in all_logs])
-                
-                # 强制要求 AI 使用特定格式，方便后续代码拆分
-                prompt = f"""你是专业的志愿服务档案交接员。请根据以下所有志愿者的活动记录，生成一份清晰、专业的单页交接摘要。
+        
+        volunteer_list = list(set([log.get("vol_name", "") for log in all_logs if log.get("vol_name")]))
+        volunteer_list.insert(0, "--- 请选择志愿者 ---")
+        
+        selected_vol = st.selectbox("请选择要生成交接单的志愿者：", volunteer_list)
+        
+        if selected_vol != "--- 请选择志愿者 ---":
+            if st.button(f"🔮 为【{selected_vol}】生成交接报告", type="primary", use_container_width=True):
+                with st.spinner(f"AI 正在提取 {selected_vol} 的记录并生成单页交接报告..."):
+                    target_logs = [log for log in all_logs if log.get("vol_name") == selected_vol]
+                    data_text = "\n".join([f"时间:{l.get('date','')} 对象:{l['target']} 行动:{l['action']} 观察:{l.get('observation','')} 反思:{l.get('reflection','')} 跟进:{l['follow']} 风险:{l['risk']}" for l in target_logs])
+                    
+                    prompt = f"""你是专业的志愿服务档案交接员。请根据以下志愿者【{selected_vol}】的所有活动记录，为他/她生成一份清晰、专业的单页交接摘要。
 必须严格按照以下四个模块输出，不要添加其他废话：
 
 【对象基本情况】
-（提炼服务对象的基本信息，必须包含编号+化名）
+（提炼该志愿者服务的所有对象基本信息，必须包含编号+化名）
 
 【已完成事项】
-（总结已经做完的具体工作）
+（总结该志愿者已经做完的具体工作）
 
 【待跟进事项】
-（列出下一步需要谁做什么）
+（列出该志愿者下一步需要谁做什么）
 
 【风险提示】
-（总结所有风险记录，重点提醒下一批志愿者注意事项）
+（总结该志愿者记录中的风险，提醒下一批志愿者注意事项）
 
 数据如下：
 {data_text}"""
-                
-                headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
-                data = {"model": "deepseek-chat", "messages": [{"role": "user", "content": prompt}]}
-                try:
-                    res = requests.post("https://api.deepseek.com/chat/completions", headers=headers, json=data)
-                    if res.status_code == 200:
-                        ai_text = res.json()['choices'][0]['message']['content']
-                        st.success("✅ 交接报告已生成！您可以分别复制以下四个部分。")
-                        
-                        # 使用正则拆分 AI 的返回结果
-                        try:
-                            part1 = re.search(r'【对象基本情况】\n*(.*?)(?=【已完成事项】|$)', ai_text, re.S).group(1).strip()
-                            part2 = re.search(r'【已完成事项】\n*(.*?)(?=【待跟进事项】|$)', ai_text, re.S).group(1).strip()
-                            part3 = re.search(r'【待跟进事项】\n*(.*?)(?=【风险提示】|$)', ai_text, re.S).group(1).strip()
-                            part4 = re.search(r'【风险提示】\n*(.*)', ai_text, re.S).group(1).strip()
+                    
+                    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
+                    data = {"model": "deepseek-chat", "messages": [{"role": "user", "content": prompt}]}
+                    try:
+                        res = requests.post("https://api.deepseek.com/chat/completions", headers=headers, json=data)
+                        if res.status_code == 200:
+                            ai_text = res.json()['choices'][0]['message']['content']
+                            st.success(f"✅ 【{selected_vol}】的交接报告已生成！您可以分别复制以下四个部分。")
                             
-                            st.markdown("**1. 服务对象基本情况**")
-                            st.code(part1, language="markdown")
-                            st.markdown("**2. 已完成事项**")
-                            st.code(part2, language="markdown")
-                            st.markdown("**3. 待跟进事项**")
-                            st.code(part3, language="markdown")
-                            st.markdown("**4. 风险提示**")
-                            st.code(part4, language="markdown")
-                            
-                        except Exception as e:
-                            # 如果 AI 没按格式输出，直接展示全文
-                            st.warning("AI 排版略有偏差，请直接复制全文：")
-                            st.code(ai_text, language="markdown")
-                            
-                except Exception as e:
-                    st.error("AI 生成失败，请稍后重试。")
+                            try:
+                                part1 = re.search(r'【对象基本情况】\n*(.*?)(?=【已完成事项】|$)', ai_text, re.S).group(1).strip()
+                                part2 = re.search(r'【已完成事项】\n*(.*?)(?=【待跟进事项】|$)', ai_text, re.S).group(1).strip()
+                                part3 = re.search(r'【待跟进事项】\n*(?=【风险提示】|$)', ai_text, re.S).group(1).strip()
+                                part4 = re.search(r'【风险提示】\n*(.*)', ai_text, re.S).group(1).strip()
+                                
+                                st.markdown("**1. 服务对象基本情况**")
+                                st.code(part1, language="markdown")
+                                st.markdown("**2. 已完成事项**")
+                                st.code(part2, language="markdown")
+                                st.markdown("**3. 待跟进事项**")
+                                st.code(part3, language="markdown")
+                                st.markdown("**4. 风险提示**")
+                                st.code(part4, language="markdown")
+                                
+                            except Exception as e:
+                                st.warning("AI 排版略有偏差，请直接复制全文：")
+                                st.code(ai_text, language="markdown")
+                    except Exception as e:
+                        st.error("AI 生成失败，请稍后重试。")
     else:
         st.info("目前暂无任何志愿者的填报记录。")
