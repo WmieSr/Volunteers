@@ -4,7 +4,7 @@ import json
 import base64
 import time
 import pandas as pd
-import re # 新增：用于正则校验
+import re
 
 st.set_page_config(page_title="志愿者智能工作台", layout="centered")
 
@@ -61,7 +61,6 @@ if role == "我是志愿者":
         col1, col2 = st.columns(2)
         with col1:
             date = st.date_input("日志时间")
-            # 修改了 placeholder，给出明确提示
             target = st.text_input("服务对象（编号+化名）", placeholder="如：C-001小刘")
         with col2:
             service_type = st.selectbox("服务类型", ["支教", "助老", "文化服务", "基层治理"])
@@ -78,12 +77,10 @@ if role == "我是志愿者":
         submit = st.form_submit_button("✅ 提交日志", use_container_width=True)
         
         if submit:
-            # 校验：必填项是否为空
             if not (vol_name and target and action):
                 st.error("请填写必填信息（化名、对象、内容）")
-            # 校验：服务对象是否包含编号+化名（必须包含字母和数字，防止只填“老人”）
             elif not re.search(r'[A-Za-z]+\d+', target):
-                st.error("❌ 格式错误：【服务对象】必须使用【编号+化名】格式（如：C-001小刘），不能直接填写类别（如：老人/儿童）。")
+                st.error("❌ 格式错误：【服务对象】必须使用【编号+化名】格式（如：C-001小刘），不能直接填写类别。")
             else:
                 current_data, sha = get_data()
                 new_log = {
@@ -212,18 +209,27 @@ elif role == "我是联络员":
                 
         st.divider()
         
-        st.subheader("🤖 一页纸交接摘要生成")
+        # 🤖 单页交接摘要生成（分离版）
+        st.subheader("🤖 单页交接摘要生成")
         if st.button("🔮 自动生成交接报告", type="primary", use_container_width=True):
-            with st.spinner("AI 正在为您汇总生成一页纸交接报告..."):
+            with st.spinner("AI 正在为您汇总生成单页交接报告..."):
                 data_text = "\n".join([f"[{l.get('service_type','')}] 志愿者:{l['vol_name']} 对象:{l['target']} 行动:{l['action']} 观察:{l.get('observation','')} 跟进:{l['follow']} 风险:{l['risk']}" for l in all_logs])
                 
-                prompt = f"""你是专业的志愿服务档案交接员。请根据以下所有志愿者的活动记录，生成一份清晰、专业的一页纸交接摘要。
-必须严格按照以下四段结构输出：
-一、服务对象基本情况（要求必须体现服务对象的编号+化名）
-二、已完成事项
-三、待跟进事项
-四、风险提示
-要求：字数控制在400字以内，提炼核心信息，不要有废话。可以直接写给下一批志愿者看。
+                # 强制要求 AI 使用特定格式，方便后续代码拆分
+                prompt = f"""你是专业的志愿服务档案交接员。请根据以下所有志愿者的活动记录，生成一份清晰、专业的单页交接摘要。
+必须严格按照以下四个模块输出，不要添加其他废话：
+
+【对象基本情况】
+（提炼服务对象的基本信息，必须包含编号+化名）
+
+【已完成事项】
+（总结已经做完的具体工作）
+
+【待跟进事项】
+（列出下一步需要谁做什么）
+
+【风险提示】
+（总结所有风险记录，重点提醒下一批志愿者注意事项）
 
 数据如下：
 {data_text}"""
@@ -233,9 +239,31 @@ elif role == "我是联络员":
                 try:
                     res = requests.post("https://api.deepseek.com/chat/completions", headers=headers, json=data)
                     if res.status_code == 200:
-                        st.success("交接报告已生成！请点击右上角复制并转发给下一批志愿者。")
-                        st.code(res.json()['choices'][0]['message']['content'], language="markdown")
-                except:
-                    st.error("AI 生成失败")
+                        ai_text = res.json()['choices'][0]['message']['content']
+                        st.success("✅ 交接报告已生成！您可以分别复制以下四个部分。")
+                        
+                        # 使用正则拆分 AI 的返回结果
+                        try:
+                            part1 = re.search(r'【对象基本情况】\n*(.*?)(?=【已完成事项】|$)', ai_text, re.S).group(1).strip()
+                            part2 = re.search(r'【已完成事项】\n*(.*?)(?=【待跟进事项】|$)', ai_text, re.S).group(1).strip()
+                            part3 = re.search(r'【待跟进事项】\n*(.*?)(?=【风险提示】|$)', ai_text, re.S).group(1).strip()
+                            part4 = re.search(r'【风险提示】\n*(.*)', ai_text, re.S).group(1).strip()
+                            
+                            st.markdown("**1. 服务对象基本情况**")
+                            st.code(part1, language="markdown")
+                            st.markdown("**2. 已完成事项**")
+                            st.code(part2, language="markdown")
+                            st.markdown("**3. 待跟进事项**")
+                            st.code(part3, language="markdown")
+                            st.markdown("**4. 风险提示**")
+                            st.code(part4, language="markdown")
+                            
+                        except Exception as e:
+                            # 如果 AI 没按格式输出，直接展示全文
+                            st.warning("AI 排版略有偏差，请直接复制全文：")
+                            st.code(ai_text, language="markdown")
+                            
+                except Exception as e:
+                    st.error("AI 生成失败，请稍后重试。")
     else:
         st.info("目前暂无任何志愿者的填报记录。")
