@@ -4,6 +4,7 @@ import json
 import base64
 import time
 import pandas as pd
+import re # 新增：用于正则校验
 
 st.set_page_config(page_title="志愿者智能工作台", layout="centered")
 
@@ -60,7 +61,8 @@ if role == "我是志愿者":
         col1, col2 = st.columns(2)
         with col1:
             date = st.date_input("日志时间")
-            target = st.text_input("服务对象", placeholder="例如：C-018 小宇")
+            # 修改了 placeholder，给出明确提示
+            target = st.text_input("服务对象（编号+化名）", placeholder="如：C-001小刘")
         with col2:
             service_type = st.selectbox("服务类型", ["支教", "助老", "文化服务", "基层治理"])
             duration = st.number_input("服务时长（小时）", min_value=0.5, step=0.5, value=1.0)
@@ -76,7 +78,13 @@ if role == "我是志愿者":
         submit = st.form_submit_button("✅ 提交日志", use_container_width=True)
         
         if submit:
-            if vol_name and target and action:
+            # 校验：必填项是否为空
+            if not (vol_name and target and action):
+                st.error("请填写必填信息（化名、对象、内容）")
+            # 校验：服务对象是否包含编号+化名（必须包含字母和数字，防止只填“老人”）
+            elif not re.search(r'[A-Za-z]+\d+', target):
+                st.error("❌ 格式错误：【服务对象】必须使用【编号+化名】格式（如：C-001小刘），不能直接填写类别（如：老人/儿童）。")
+            else:
                 current_data, sha = get_data()
                 new_log = {
                     "date": str(date),
@@ -109,8 +117,6 @@ if role == "我是志愿者":
                             st.code(res.json()['choices'][0]['message']['content'], language="markdown")
                     except:
                         st.error("总结生成失败")
-            else:
-                st.error("请填写必填信息（化名、对象、内容）")
 
     if vol_name:
         st.divider()
@@ -147,7 +153,6 @@ elif role == "我是联络员":
     
     if all_logs:
         st.subheader("📊 全员活动记录")
-        # 提示风险闭环
         risk_count = sum(1 for log in all_logs if log.get('is_risk'))
         if risk_count > 0:
             st.error(f"🚨 风险闭环提醒：当前共有 {risk_count} 条风险记录需要您重点关注！")
@@ -170,15 +175,13 @@ elif role == "我是联络员":
             
         st.divider()
         
-        # 📥 按模板导出数据
         st.subheader("📥 数据导出")
         risk_logs = [log for log in all_logs if log.get('is_risk') == True]
         safe_logs = [log for log in all_logs if log.get('is_risk') == False]
         
-        # 重命名列以贴合模板
         rename_dict = {
             "date": "服务地点及日期", "vol_name": "志愿者", "service_type": "服务类型", 
-            "duration": "服务时长(小时)", "target": "服务对象", "action": "当日工作内容", 
+            "duration": "服务时长(小时)", "target": "服务对象(编号+化名)", "action": "当日工作内容", 
             "observation": "活动观察记录", "follow": "待跟进事项", "risk": "风险提示"
         }
         
@@ -209,7 +212,6 @@ elif role == "我是联络员":
                 
         st.divider()
         
-        # 🤖 一页纸交接摘要
         st.subheader("🤖 一页纸交接摘要生成")
         if st.button("🔮 自动生成交接报告", type="primary", use_container_width=True):
             with st.spinner("AI 正在为您汇总生成一页纸交接报告..."):
@@ -217,7 +219,7 @@ elif role == "我是联络员":
                 
                 prompt = f"""你是专业的志愿服务档案交接员。请根据以下所有志愿者的活动记录，生成一份清晰、专业的一页纸交接摘要。
 必须严格按照以下四段结构输出：
-一、服务对象基本情况
+一、服务对象基本情况（要求必须体现服务对象的编号+化名）
 二、已完成事项
 三、待跟进事项
 四、风险提示
